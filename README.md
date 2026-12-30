@@ -62,6 +62,8 @@ devenv shell
 <!-- Be honest: what (if anything) AI was used for, and roughly how much. -->
 
 - `AGENTS.md` is AI written
+- Entirety of `internal/responses.go` is AI written
+- Small pieces of code that are entirely AI start with `// AI written start` and end with `// AI written end`
 
 ## Credits
 
