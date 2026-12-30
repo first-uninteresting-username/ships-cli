@@ -33,6 +33,8 @@ A template repository
 
 <!-- How someone gets the project: package registry, release download, store link. -->
 
+Download the executable for your system from the [latest release](https://github.com/first-uninteresting-username/<repo>/releases/latest).
+
 ## Running locally
 
 This project uses [devenv](https://devenv.sh) for its development environment.

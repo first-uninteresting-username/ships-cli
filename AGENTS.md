@@ -62,12 +62,9 @@ or docstrings, never in executable code.
   whitespace.
 - `README.md` is a template with placeholder comments. Keep its "AI usage"
   section honest if you contribute substantial work.
-- `patches/executable.patch` is optional: it adds a workflow that builds
-  executables for Linux, macOS and Windows and publishes them as a GitHub
-  release on every `v*` tag. It is written for Rust; other languages need a
-  different toolchain and build step. Apply it with
-  `git am -3 patches/executable.patch` only when the user asks. The same
-  Renovate and whitespace rules as for `container.patch` apply.
+- `.github/workflows/release.yaml` builds executables for Linux, macOS and
+  Windows and publishes them as a GitHub release on every `v*` tag. `BINARY`
+  in it must match the name of the built binary.
 
 ## Working approach
 
