@@ -1,6 +1,8 @@
 {pkgs, ...}: {
   packages = [pkgs.git];
 
+  languages.go.enable = true;
+
   # Claude Code in ~/Agents, so it does not load this repository's AGENTS.md and skills.
   scripts.cclaude.exec = ''
     cd "$HOME/Agents" && exec claude "$@"
@@ -22,5 +24,9 @@
     check-json.enable = true;
     check-yaml.enable = true;
     alejandra.enable = true;
+
+    # Go: formatting, then linting (golangci-lint includes go vet and staticcheck).
+    gofmt.enable = true;
+    golangci-lint.enable = true;
   };
 }

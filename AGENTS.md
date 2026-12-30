@@ -63,8 +63,9 @@ or docstrings, never in executable code.
 - `README.md` is a template with placeholder comments. Keep its "AI usage"
   section honest if you contribute substantial work.
 - `.github/workflows/release.yaml` builds executables for Linux, macOS and
-  Windows and publishes them as a GitHub release on every `v*` tag. `BINARY`
-  in it must match the name of the built binary.
+  Windows and publishes them as a GitHub release on every `v*` tag. It
+  builds the Go main package in the repository root; `BINARY` in it sets the
+  base name of the executables.
 
 ## Working approach
 
