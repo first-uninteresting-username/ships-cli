@@ -1,0 +1,48 @@
+package internal
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"net/http"
+	"time"
+)
+
+func loadGET[T any](url string) (T, error) {
+	var result T
+	req, err := http.NewRequest("GET", url, nil)
+	if err != nil {
+		return result, err
+	}
+
+	client := &http.Client{
+		Timeout: 10 * time.Second,
+	}
+
+	res, err := client.Do(req)
+	if err != nil {
+		return result, err
+	}
+	defer func() { _ = res.Body.Close() }()
+
+	if res.StatusCode != http.StatusOK {
+		var e ErrorResponse
+		err := json.NewDecoder(res.Body).Decode(&e)
+		if err != nil || e.Error.Code == "" {
+			return result, fmt.Errorf("GET %s: %s", url, res.Status)
+		}
+
+		text := fmt.Sprintf("GET %s: %s: %s (%s)", url, res.Status, e.Error.Message, e.Error.Code)
+		if e.Error.Param != nil {
+			text += fmt.Sprintf(", parameter: %s", *e.Error.Param)
+		}
+		return result, errors.New(text)
+	}
+
+	err = json.NewDecoder(res.Body).Decode(&result)
+	if err != nil {
+		return result, err
+	}
+
+	return result, nil
+}
