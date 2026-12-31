@@ -1,8 +1,10 @@
 package internal
 
 import (
+	"compress/gzip"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -15,11 +17,6 @@ import (
 const NoAPIKey = ""
 
 const maxRetries = 5
-
-// Shared, so requests can reuse connections.
-var httpClient = &http.Client{
-	Timeout: 10 * time.Second,
-}
 
 // AI written start
 
@@ -55,7 +52,9 @@ func loadGET(ctx context.Context, url string, apiKey string) (io.ReadCloser, err
 		req.Header.Set("Authorization", fmt.Sprintf("Bearer %s", apiKey))
 	}
 
-	res, err := httpClient.Do(req)
+	client := &http.Client{}
+
+	res, err := client.Do(req)
 	if err != nil {
 		return nil, err
 	}
@@ -155,4 +154,26 @@ func loadParameterized[T any](ctx context.Context, endpoint string, params any, 
 	u := baseURL + endpoint + "?" + p.Encode()
 
 	return loadGETJSON[T](ctx, u, apiKey)
+}
+
+func decodeGzipNDJSON[T any](r io.Reader) ([]T, error) {
+	zr, err := gzip.NewReader(r)
+	if err != nil {
+		return nil, fmt.Errorf("open gzip: %w", err)
+	}
+	defer func() { _ = zr.Close() }()
+
+	var items []T
+	dec := json.NewDecoder(zr)
+	for {
+		var v T
+		err := dec.Decode(&v)
+		if errors.Is(err, io.EOF) {
+			return items, nil
+		}
+		if err != nil {
+			return []T{}, fmt.Errorf("decode: %w", err)
+		}
+		items = append(items, v)
+	}
 }

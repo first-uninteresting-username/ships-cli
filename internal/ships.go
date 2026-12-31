@@ -3,6 +3,7 @@ package internal
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/url"
 	"strconv"
 	"time"
@@ -58,8 +59,19 @@ func LoadMentions(ctx context.Context, ship string, apiKey string) ([]Mention, e
 
 		select {
 		case <-ctx.Done():
-			return []Mention{}, ctx.Err()
+			return []Mention{}, fmt.Errorf("gave up waiting to retry: %w (last error: %w)", ctx.Err(), err)
 		case <-time.After(apiError.RetryAfter):
 		}
 	}
+}
+
+func LoadAllShips(ctx context.Context, apiKey string) ([]Ship, error) {
+	body, err := loadGET(ctx, baseURL+"/exports/ships.ndjson.gz", apiKey)
+	if err != nil {
+		return []Ship{}, err
+	}
+
+	defer func() { _ = body.Close() }()
+
+	return decodeGzipNDJSON[Ship](body)
 }
