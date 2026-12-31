@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"net/http"
 	"time"
+
+	"github.com/google/go-querystring/query"
 )
 
 const NoAPIKey = ""
@@ -50,4 +52,16 @@ func loadGET[T any](url string, apikey string) (T, error) {
 	}
 
 	return result, nil
+}
+
+func loadParameterized[T any](endpoint string, params any, apiKey string) (T, error) {
+	var result T
+	p, err := query.Values(params)
+	if err != nil {
+		return result, err
+	}
+
+	u := baseURL + endpoint + "?" + p.Encode()
+
+	return loadGET[T](u, apiKey)
 }
