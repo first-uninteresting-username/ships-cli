@@ -1,11 +1,13 @@
 package internal
 
-func LoadShips(params ShipsParams, apiKey string) (Page[Ship], error) {
-	return loadParameterized[Page[Ship]]("/ships", params, apiKey)
+import "context"
+
+func LoadShips(ctx context.Context, params ShipsParams, apiKey string) (Page[Ship], error) {
+	return loadParameterized[Page[Ship]](ctx, "/ships", params, apiKey)
 }
 
-func LoadShip(ship string, apiKey string) (Ship, error) {
-	res, err := loadGETJSON[Response[Ship]](baseURL+"/ships/"+ship, apiKey)
+func LoadShip(ctx context.Context, ship string, apiKey string) (Ship, error) {
+	res, err := loadGETJSON[Response[Ship]](ctx, baseURL+"/ships/"+ship, apiKey)
 	if err != nil {
 		return Ship{}, err
 	}
@@ -14,12 +16,12 @@ func LoadShip(ship string, apiKey string) (Ship, error) {
 }
 
 // Check for exists when calling, could not check here because of related
-func LoadLookup(params ShipLookupParams, apiKey string) (Lookup, error) {
-	res, err := loadParameterized[Response[Lookup]]("/ships/lookup", params, apiKey)
+func LoadLookup(ctx context.Context, params ShipLookupParams, apiKey string) (Lookup, error) {
+	res, err := loadParameterized[Response[Lookup]](ctx, "/ships/lookup", params, apiKey)
 	return res.Data, err
 }
 
 // Probably useless for this project
-func LoadChanges(params PageParams, apiKey string) (Page[Change], error) {
-	return loadParameterized[Page[Change]]("/ships/changes", params, apiKey)
+func LoadChanges(ctx context.Context, params PageParams, apiKey string) (Page[Change], error) {
+	return loadParameterized[Page[Change]](ctx, "/ships/changes", params, apiKey)
 }
