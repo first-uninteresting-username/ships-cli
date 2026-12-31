@@ -14,6 +14,8 @@ import (
 
 const NoAPIKey = ""
 
+const maxRetries = 5
+
 // Shared, so requests can reuse connections.
 var httpClient = &http.Client{
 	Timeout: 10 * time.Second,

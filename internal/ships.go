@@ -2,8 +2,10 @@ package internal
 
 import (
 	"context"
+	"errors"
 	"net/url"
 	"strconv"
+	"time"
 
 	"github.com/google/go-querystring/query"
 )
@@ -32,10 +34,32 @@ func LoadChanges(ctx context.Context, params PageParams, apiKey string) (Page[Ch
 	return loadParameterized[Page[Change]](ctx, "/ships/changes", params, apiKey)
 }
 
-func LoadScreenshot(ctx context.Context, params ScreenshotParams, apiKey string, id string, index int) (Image, error) {
+func LoadScreenshot(ctx context.Context, params ScreenshotParams, id string, index int, apiKey string) (Image, error) {
 	p, err := query.Values(params)
 	if err != nil {
 		return Image{}, err
 	}
 	return loadScreenshotFromUrl(ctx, baseURL+"/ships/"+url.PathEscape(id)+"/screenshots/"+strconv.Itoa(index)+"?"+p.Encode(), apiKey)
+}
+
+func LoadMentions(ctx context.Context, ship string, apiKey string) ([]Mention, error) {
+	endpoint := baseURL + "/ships/" + url.PathEscape(ship) + "/mentions"
+
+	for attempt := 0; ; attempt++ {
+		res, err := loadGETJSON[Response[[]Mention]](ctx, endpoint, apiKey)
+		if err == nil {
+			return res.Data, nil
+		}
+
+		apiError, ok := errors.AsType[*APIError](err)
+		if !ok || apiError.RetryAfter <= 0 || attempt >= maxRetries {
+			return []Mention{}, err
+		}
+
+		select {
+		case <-ctx.Done():
+			return []Mention{}, ctx.Err()
+		case <-time.After(apiError.RetryAfter):
+		}
+	}
 }
