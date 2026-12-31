@@ -3,10 +3,10 @@ package internal
 import (
 	"context"
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 	"time"
 
 	"github.com/google/go-querystring/query"
@@ -33,6 +33,15 @@ type Image struct {
 // I did so, because I asked it what type image should be, and it output this struct with a few examples how to use it
 // I didn't want to fraud, and it was perfectly fine, so I decided to use it
 
+type APIError struct {
+	StatusCode int
+	Url        string
+	Code       ErrorCode
+	Message    string
+	Param      *string
+	RetryAfter time.Duration // 0 if the server didn't send it
+}
+
 // loadGET returns the body of a successful response. The caller must close it.
 // Cancelling ctx also stops reading the body, so keep it alive until then.
 func loadGET(ctx context.Context, url string, apiKey string) (io.ReadCloser, error) {
@@ -56,26 +65,39 @@ func loadGET(ctx context.Context, url string, apiKey string) (io.ReadCloser, err
 	return res.Body, nil
 }
 
-// AI written start
-func responseError(url string, res *http.Response) error {
-	var e ErrorResponse
-	err := json.NewDecoder(res.Body).Decode(&e)
-	if err != nil || e.Error.Code == "" {
-		return fmt.Errorf("GET %s: %s", url, res.Status)
+func (e *APIError) Error() string {
+	// AI written start
+	text := fmt.Sprintf("GET %s: %d %s", e.Url, e.StatusCode, http.StatusText(e.StatusCode))
+	if e.Code == "" {
+		return text
 	}
+	// AI written end
 
-	text := fmt.Sprintf("GET %s: %s: %s (%s)", url, res.Status, e.Error.Message, e.Error.Code)
-	if e.Error.Param != nil {
-		text += fmt.Sprintf(", parameter: %s", *e.Error.Param)
+	text += fmt.Sprintf(": %s (%s)", e.Message, e.Code)
+	if e.Param != nil {
+		text += fmt.Sprintf(", parameter: %s", *e.Param)
 	}
-
-	return errors.New(text)
+	return text
 }
 
-// AI written end
-// I asked claude to refactor everything to add context, because I didn't want to do that chore job (passing ctx to next function)
-// And it randomly refactored this function out of loadGET
-// It's my code, but in other function
+func responseError(url string, res *http.Response) error {
+	var e ErrorResponse
+	_ = json.NewDecoder(res.Body).Decode(&e)
+
+	retryAfter, err := strconv.Atoi(res.Header.Get("Retry-After"))
+	if err != nil {
+		retryAfter = 0
+	}
+
+	return &APIError{
+		StatusCode: res.StatusCode,
+		Url:        url,
+		Code:       e.Error.Code,
+		Message:    e.Error.Message,
+		Param:      e.Error.Param,
+		RetryAfter: time.Duration(retryAfter) * time.Second,
+	}
+}
 
 func loadGETJSON[T any](ctx context.Context, url string, apiKey string) (T, error) {
 	var result T
