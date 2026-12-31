@@ -8,11 +8,16 @@ import (
 	"time"
 )
 
-func loadGET[T any](url string) (T, error) {
+const NoAPIKey = ""
+
+func loadGET[T any](url string, apikey string) (T, error) {
 	var result T
 	req, err := http.NewRequest("GET", url, nil)
 	if err != nil {
 		return result, err
+	}
+	if apikey != NoAPIKey {
+		req.Header.Set("Authorization", fmt.Sprintf("Bearer %s", apikey))
 	}
 
 	client := &http.Client{

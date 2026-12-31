@@ -335,6 +335,8 @@ type RemovedShip struct {
 // -----------------------------------------------------------------------------
 // Webhooks
 // -----------------------------------------------------------------------------
+//
+// Not implemented, nice to have for future tm
 
 type Webhook struct {
 	ID        int            `json:"id"`
