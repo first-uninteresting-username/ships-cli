@@ -21,7 +21,7 @@ var httpClient = &http.Client{
 
 // AI written start
 
-const maxImageSize = 20 << 20 //nolint:unused // 20 MiB
+const maxImageSize = 20 << 20 // 20 MiB
 
 type Image struct {
 	Data        []byte
@@ -94,7 +94,7 @@ func loadGETJSON[T any](ctx context.Context, url string, apiKey string) (T, erro
 	return result, nil
 }
 
-func loadScreenshotFromUrl(ctx context.Context, url string, apiKey string) (Image, error) { //nolint:unused
+func loadScreenshotFromUrl(ctx context.Context, url string, apiKey string) (Image, error) {
 	var result Image
 
 	body, err := loadGET(ctx, url, apiKey)

@@ -1,13 +1,19 @@
 package internal
 
-import "context"
+import (
+	"context"
+	"net/url"
+	"strconv"
+
+	"github.com/google/go-querystring/query"
+)
 
 func LoadShips(ctx context.Context, params ShipsParams, apiKey string) (Page[Ship], error) {
 	return loadParameterized[Page[Ship]](ctx, "/ships", params, apiKey)
 }
 
 func LoadShip(ctx context.Context, ship string, apiKey string) (Ship, error) {
-	res, err := loadGETJSON[Response[Ship]](ctx, baseURL+"/ships/"+ship, apiKey)
+	res, err := loadGETJSON[Response[Ship]](ctx, baseURL+"/ships/"+url.PathEscape(ship), apiKey)
 	if err != nil {
 		return Ship{}, err
 	}
@@ -24,4 +30,12 @@ func LoadLookup(ctx context.Context, params ShipLookupParams, apiKey string) (Lo
 // Probably useless for this project
 func LoadChanges(ctx context.Context, params PageParams, apiKey string) (Page[Change], error) {
 	return loadParameterized[Page[Change]](ctx, "/ships/changes", params, apiKey)
+}
+
+func LoadScreenshot(ctx context.Context, params ScreenshotParams, apiKey string, id string, index int) (Image, error) {
+	p, err := query.Values(params)
+	if err != nil {
+		return Image{}, err
+	}
+	return loadScreenshotFromUrl(ctx, baseURL+"/ships/"+url.PathEscape(id)+"/screenshots/"+strconv.Itoa(index)+"?"+p.Encode(), apiKey)
 }
