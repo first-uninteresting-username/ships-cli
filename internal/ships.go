@@ -21,7 +21,7 @@ func LoadShip(ctx context.Context, ship string, apiKey string) (Ship, error) {
 	return res.Data, err
 }
 
-// Check for exists when calling, could not check here because of related
+// Check for exists when calling, could not check here
 func LoadLookup(ctx context.Context, params ShipLookupParams, apiKey string) (Lookup, error) {
 	res, err := loadParameterized[Response[Lookup]](ctx, "/ships/lookup", params, apiKey)
 	return res.Data, err
