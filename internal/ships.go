@@ -5,7 +5,7 @@ func LoadShips(params ShipsParams, apiKey string) (Page[Ship], error) {
 }
 
 func LoadShip(ship string, apiKey string) (Ship, error) {
-	res, err := loadGET[Response[Ship]](baseURL+"/ships/"+ship, apiKey)
+	res, err := loadGETJSON[Response[Ship]](baseURL+"/ships/"+ship, apiKey)
 	if err != nil {
 		return Ship{}, err
 	}
