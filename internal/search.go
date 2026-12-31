@@ -10,9 +10,6 @@ func LoadSearch(ctx context.Context, params SearchParams, apiKey string) (Search
 
 func LoadAutocomplete(ctx context.Context, params AutocompleteParams, apiKey string) ([]Suggestion, error) {
 	res, err := loadParameterized[Response[[]Suggestion]](ctx, "/autocomplete", params, apiKey)
-	if err != nil {
-		return []Suggestion{}, err
-	}
 
-	return res.Data, nil
+	return res.Data, err
 }

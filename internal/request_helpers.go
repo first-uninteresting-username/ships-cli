@@ -34,7 +34,7 @@ type Image struct {
 
 type APIError struct {
 	StatusCode int
-	Url        string
+	URL        string
 	Code       ErrorCode
 	Message    string
 	Param      *string
@@ -68,7 +68,7 @@ func loadGET(ctx context.Context, url string, apiKey string) (io.ReadCloser, err
 
 func (e *APIError) Error() string {
 	// AI written start
-	text := fmt.Sprintf("GET %s: %d %s", e.Url, e.StatusCode, http.StatusText(e.StatusCode))
+	text := fmt.Sprintf("GET %s: %d %s", e.URL, e.StatusCode, http.StatusText(e.StatusCode))
 	if e.Code == "" {
 		return text
 	}
@@ -92,7 +92,7 @@ func responseError(url string, res *http.Response) error {
 
 	return &APIError{
 		StatusCode: res.StatusCode,
-		Url:        url,
+		URL:        url,
 		Code:       e.Error.Code,
 		Message:    e.Error.Message,
 		Param:      e.Error.Param,
@@ -117,7 +117,7 @@ func loadGETJSON[T any](ctx context.Context, url string, apiKey string) (T, erro
 	return result, nil
 }
 
-func loadScreenshotFromUrl(ctx context.Context, url string, apiKey string) (Image, error) {
+func loadScreenshotFromURL(ctx context.Context, url string, apiKey string) (Image, error) {
 	var result Image
 
 	body, err := loadGET(ctx, url, apiKey)
