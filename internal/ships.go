@@ -41,10 +41,10 @@ func LoadScreenshot(ctx context.Context, params ScreenshotParams, id string, ind
 }
 
 func LoadMentions(ctx context.Context, ship string, apiKey string) ([]Mention, error) {
-	endpoint := baseURL + "/ships/" + url.PathEscape(ship) + "/mentions"
+	mentionsURL := baseURL + "/ships/" + url.PathEscape(ship) + "/mentions"
 
 	for attempt := 0; ; attempt++ {
-		res, err := loadGETJSON[Response[[]Mention]](ctx, endpoint, apiKey)
+		res, err := loadGETJSON[Response[[]Mention]](ctx, mentionsURL, apiKey)
 		if err == nil {
 			return res.Data, nil
 		}
