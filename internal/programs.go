@@ -5,13 +5,13 @@ import (
 	"net/url"
 )
 
-func LoadPrograms(ctx context.Context, apiKey string) ([]Program, error) {
-	res, err := loadGETJSON[Response[[]Program]](ctx, baseURL+"/programs", apiKey)
+func LoadPrograms(ctx context.Context, apiKey string) ([]ProgramStats, error) {
+	res, err := loadGETJSON[Response[[]ProgramStats]](ctx, baseURL+"/programs", apiKey)
 	return res.Data, err
 }
 
-func LoadProgram(ctx context.Context, id string, apiKey string) (Program, error) {
-	res, err := loadGETJSON[Response[Program]](ctx, baseURL+"/programs/"+url.PathEscape(id), apiKey)
+func LoadProgram(ctx context.Context, id string, apiKey string) (ProgramDetails, error) {
+	res, err := loadGETJSON[Response[ProgramDetails]](ctx, baseURL+"/programs/"+url.PathEscape(id), apiKey)
 	return res.Data, err
 }
 
@@ -20,8 +20,8 @@ func LoadStats(ctx context.Context, apiKey string) (Stats, error) {
 	return res.Data, err
 }
 
-func LoadTimeseries(ctx context.Context, params TimeseriesParams, apiKey string) (Period, error) {
-	res, err := loadParameterized[Response[Period]](ctx, "/stats/timeseries", params, apiKey)
+func LoadTimeseries(ctx context.Context, params TimeseriesParams, apiKey string) ([]Period, error) {
+	res, err := loadParameterized[Response[[]Period]](ctx, "/stats/timeseries", params, apiKey)
 	return res.Data, err
 }
 
