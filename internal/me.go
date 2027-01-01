@@ -4,11 +4,11 @@ import (
 	"context"
 )
 
-func LoadMe(ctx context.Context, apiKey string) (Me, error) {
-	res, err := loadGETJSON[Response[Me]](ctx, baseURL+"/me", apiKey)
+func (c *Client) LoadMe(ctx context.Context) (Me, error) {
+	res, err := c.loadGETJSON[Response[Me]](ctx, baseURL+"/me")
 	return res.Data, err
 }
 
-func LoadMyShips(ctx context.Context, params PageParams, apiKey string) (Page[Ship], error) {
-	return loadParameterized[Page[Ship]](ctx, "/me/ships", params, apiKey)
+func (c *Client) LoadMyShips(ctx context.Context, params PageParams) (Page[Ship], error) {
+	return c.loadParameterized[Page[Ship]](ctx, "/me/ships", params)
 }

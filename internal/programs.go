@@ -5,27 +5,27 @@ import (
 	"net/url"
 )
 
-func LoadPrograms(ctx context.Context, apiKey string) ([]ProgramStats, error) {
-	res, err := loadGETJSON[Response[[]ProgramStats]](ctx, baseURL+"/programs", apiKey)
+func (c *Client) LoadPrograms(ctx context.Context) ([]ProgramStats, error) {
+	res, err := c.loadGETJSON[Response[[]ProgramStats]](ctx, baseURL+"/programs")
 	return res.Data, err
 }
 
-func LoadProgram(ctx context.Context, id string, apiKey string) (ProgramDetails, error) {
-	res, err := loadGETJSON[Response[ProgramDetails]](ctx, baseURL+"/programs/"+url.PathEscape(id), apiKey)
+func (c *Client) LoadProgram(ctx context.Context, id string) (ProgramDetails, error) {
+	res, err := c.loadGETJSON[Response[ProgramDetails]](ctx, baseURL+"/programs/"+url.PathEscape(id))
 	return res.Data, err
 }
 
-func LoadStats(ctx context.Context, apiKey string) (Stats, error) {
-	res, err := loadGETJSON[Response[Stats]](ctx, baseURL+"/stats", apiKey)
+func (c *Client) LoadStats(ctx context.Context) (Stats, error) {
+	res, err := c.loadGETJSON[Response[Stats]](ctx, baseURL+"/stats")
 	return res.Data, err
 }
 
-func LoadTimeseries(ctx context.Context, params TimeseriesParams, apiKey string) ([]Period, error) {
-	res, err := loadParameterized[Response[[]Period]](ctx, "/stats/timeseries", params, apiKey)
+func (c *Client) LoadTimeseries(ctx context.Context, params TimeseriesParams) ([]Period, error) {
+	res, err := c.loadParameterized[Response[[]Period]](ctx, "/stats/timeseries", params)
 	return res.Data, err
 }
 
-func LoadStatus(ctx context.Context, apiKey string) (Status, error) {
-	res, err := loadGETJSON[Response[Status]](ctx, baseURL+"/status", apiKey)
+func (c *Client) LoadStatus(ctx context.Context) (Status, error) {
+	res, err := c.loadGETJSON[Response[Status]](ctx, baseURL+"/status")
 	return res.Data, err
 }

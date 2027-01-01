@@ -5,16 +5,16 @@ import (
 	"net/url"
 )
 
-func LoadUser(ctx context.Context, slackID string, apiKey string) (User, error) {
-	res, err := loadGETJSON[Response[User]](ctx, baseURL+"/users/"+url.PathEscape(slackID), apiKey)
+func (c *Client) LoadUser(ctx context.Context, slackID string) (User, error) {
+	res, err := c.loadGETJSON[Response[User]](ctx, baseURL+"/users/"+url.PathEscape(slackID))
 	return res.Data, err
 }
 
-func LoadUserByGitHub(ctx context.Context, params UserLookupParams, apiKey string) (User, error) {
-	res, err := loadParameterized[Response[User]](ctx, "/users/lookup", params, apiKey)
+func (c *Client) LoadUserByGitHub(ctx context.Context, params UserLookupParams) (User, error) {
+	res, err := c.loadParameterized[Response[User]](ctx, "/users/lookup", params)
 	return res.Data, err
 }
 
-func LoadUserShipsBySlackID(ctx context.Context, params PageParams, slackID string, apiKey string) (Page[Ship], error) {
-	return loadParameterized[Page[Ship]](ctx, "/users/"+url.PathEscape(slackID)+"/ships", params, apiKey)
+func (c *Client) LoadUserShipsBySlackID(ctx context.Context, params PageParams, slackID string) (Page[Ship], error) {
+	return c.loadParameterized[Page[Ship]](ctx, "/users/"+url.PathEscape(slackID)+"/ships", params)
 }

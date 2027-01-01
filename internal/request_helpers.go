@@ -41,20 +41,30 @@ type APIError struct {
 	RetryAfter time.Duration // 0 if the server didn't send it
 }
 
+type Client struct {
+	apiKey string
+	http   *http.Client
+}
+
+func NewClient(apiKey string) *Client {
+	return &Client{
+		apiKey: apiKey,
+		http:   &http.Client{},
+	}
+}
+
 // loadGET returns the body of a successful response. The caller must close it.
 // Cancelling ctx also stops reading the body, so keep it alive until then.
-func loadGET(ctx context.Context, url string, apiKey string) (io.ReadCloser, error) {
+func (c *Client) loadGET(ctx context.Context, url string) (io.ReadCloser, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, url, nil)
 	if err != nil {
 		return nil, err
 	}
-	if apiKey != NoAPIKey {
-		req.Header.Set("Authorization", fmt.Sprintf("Bearer %s", apiKey))
+	if c.apiKey != NoAPIKey {
+		req.Header.Set("Authorization", fmt.Sprintf("Bearer %s", c.apiKey))
 	}
 
-	client := &http.Client{}
-
-	res, err := client.Do(req)
+	res, err := c.http.Do(req)
 	if err != nil {
 		return nil, err
 	}
@@ -100,10 +110,10 @@ func responseError(url string, res *http.Response) error {
 	}
 }
 
-func loadGETJSON[T any](ctx context.Context, url string, apiKey string) (T, error) {
+func (c *Client) loadGETJSON[T any](ctx context.Context, url string) (T, error) {
 	var result T
 
-	body, err := loadGET(ctx, url, apiKey)
+	body, err := c.loadGET(ctx, url)
 	if err != nil {
 		return result, err
 	}
@@ -117,10 +127,10 @@ func loadGETJSON[T any](ctx context.Context, url string, apiKey string) (T, erro
 	return result, nil
 }
 
-func loadScreenshotFromURL(ctx context.Context, url string, apiKey string) (Image, error) {
+func (c *Client) loadScreenshotFromURL(ctx context.Context, url string) (Image, error) {
 	var result Image
 
-	body, err := loadGET(ctx, url, apiKey)
+	body, err := c.loadGET(ctx, url)
 	if err != nil {
 		return result, err
 	}
@@ -144,7 +154,7 @@ func loadScreenshotFromURL(ctx context.Context, url string, apiKey string) (Imag
 	return Image{Data: data, ContentType: http.DetectContentType(data)}, nil
 }
 
-func loadParameterized[T any](ctx context.Context, endpoint string, params any, apiKey string) (T, error) {
+func (c *Client) loadParameterized[T any](ctx context.Context, endpoint string, params any) (T, error) {
 	var result T
 	p, err := query.Values(params)
 	if err != nil {
@@ -153,7 +163,7 @@ func loadParameterized[T any](ctx context.Context, endpoint string, params any, 
 
 	u := baseURL + endpoint + "?" + p.Encode()
 
-	return loadGETJSON[T](ctx, u, apiKey)
+	return c.loadGETJSON[T](ctx, u)
 }
 
 func decodeGzipNDJSON[T any](r io.Reader) ([]T, error) {

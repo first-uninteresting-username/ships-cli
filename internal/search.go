@@ -4,12 +4,12 @@ import (
 	"context"
 )
 
-func LoadSearch(ctx context.Context, params SearchParams, apiKey string) (SearchPage, error) {
-	return loadParameterized[SearchPage](ctx, "/search", params, apiKey)
+func (c *Client) LoadSearch(ctx context.Context, params SearchParams) (SearchPage, error) {
+	return c.loadParameterized[SearchPage](ctx, "/search", params)
 }
 
-func LoadAutocomplete(ctx context.Context, params AutocompleteParams, apiKey string) ([]Suggestion, error) {
-	res, err := loadParameterized[Response[[]Suggestion]](ctx, "/autocomplete", params, apiKey)
+func (c *Client) LoadAutocomplete(ctx context.Context, params AutocompleteParams) ([]Suggestion, error) {
+	res, err := c.loadParameterized[Response[[]Suggestion]](ctx, "/autocomplete", params)
 
 	return res.Data, err
 }

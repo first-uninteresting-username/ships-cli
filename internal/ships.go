@@ -11,40 +11,40 @@ import (
 	"github.com/google/go-querystring/query"
 )
 
-func LoadShips(ctx context.Context, params ShipsParams, apiKey string) (Page[Ship], error) {
-	return loadParameterized[Page[Ship]](ctx, "/ships", params, apiKey)
+func (c *Client) LoadShips(ctx context.Context, params ShipsParams) (Page[Ship], error) {
+	return c.loadParameterized[Page[Ship]](ctx, "/ships", params)
 }
 
-func LoadShip(ctx context.Context, ship string, apiKey string) (Ship, error) {
-	res, err := loadGETJSON[Response[Ship]](ctx, baseURL+"/ships/"+url.PathEscape(ship), apiKey)
+func (c *Client) LoadShip(ctx context.Context, ship string) (Ship, error) {
+	res, err := c.loadGETJSON[Response[Ship]](ctx, baseURL+"/ships/"+url.PathEscape(ship))
 
 	return res.Data, err
 }
 
 // Check for exists when calling, could not check here
-func LoadLookup(ctx context.Context, params ShipLookupParams, apiKey string) (Lookup, error) {
-	res, err := loadParameterized[Response[Lookup]](ctx, "/ships/lookup", params, apiKey)
+func (c *Client) LoadLookup(ctx context.Context, params ShipLookupParams) (Lookup, error) {
+	res, err := c.loadParameterized[Response[Lookup]](ctx, "/ships/lookup", params)
 	return res.Data, err
 }
 
 // Probably useless for this project
-func LoadChanges(ctx context.Context, params PageParams, apiKey string) (Page[Change], error) {
-	return loadParameterized[Page[Change]](ctx, "/ships/changes", params, apiKey)
+func (c *Client) LoadChanges(ctx context.Context, params PageParams) (Page[Change], error) {
+	return c.loadParameterized[Page[Change]](ctx, "/ships/changes", params)
 }
 
-func LoadScreenshot(ctx context.Context, params ScreenshotParams, id string, index int, apiKey string) (Image, error) {
+func (c *Client) LoadScreenshot(ctx context.Context, params ScreenshotParams, id string, index int) (Image, error) {
 	p, err := query.Values(params)
 	if err != nil {
 		return Image{}, err
 	}
-	return loadScreenshotFromURL(ctx, baseURL+"/ships/"+url.PathEscape(id)+"/screenshots/"+strconv.Itoa(index)+"?"+p.Encode(), apiKey)
+	return c.loadScreenshotFromURL(ctx, baseURL+"/ships/"+url.PathEscape(id)+"/screenshots/"+strconv.Itoa(index)+"?"+p.Encode())
 }
 
-func LoadMentions(ctx context.Context, ship string, apiKey string) ([]Mention, error) {
+func (c *Client) LoadMentions(ctx context.Context, ship string) ([]Mention, error) {
 	mentionsURL := baseURL + "/ships/" + url.PathEscape(ship) + "/mentions"
 
 	for attempt := 0; ; attempt++ {
-		res, err := loadGETJSON[Response[[]Mention]](ctx, mentionsURL, apiKey)
+		res, err := c.loadGETJSON[Response[[]Mention]](ctx, mentionsURL)
 		if err == nil {
 			return res.Data, nil
 		}
@@ -62,8 +62,8 @@ func LoadMentions(ctx context.Context, ship string, apiKey string) ([]Mention, e
 	}
 }
 
-func LoadAllShips(ctx context.Context, apiKey string) ([]Ship, error) {
-	body, err := loadGET(ctx, baseURL+"/exports/ships.ndjson.gz", apiKey)
+func (c *Client) LoadAllShips(ctx context.Context) ([]Ship, error) {
+	body, err := c.loadGET(ctx, baseURL+"/exports/ships.ndjson.gz")
 	if err != nil {
 		return []Ship{}, err
 	}

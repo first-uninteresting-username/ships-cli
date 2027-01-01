@@ -2,6 +2,6 @@ package internal
 
 import "context"
 
-func LoadFines(ctx context.Context, params FinesParams, apiKey string) (Page[Fine], error) {
-	return loadParameterized[Page[Fine]](ctx, "/fines", params, apiKey)
+func (c *Client) LoadFines(ctx context.Context, params FinesParams) (Page[Fine], error) {
+	return c.loadParameterized[Page[Fine]](ctx, "/fines", params)
 }

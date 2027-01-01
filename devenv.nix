@@ -1,7 +1,22 @@
 {pkgs, ...}: {
   packages = [pkgs.git];
 
-  languages.go.enable = true;
+  languages.go = {
+    enable = true;
+
+    # gopls 0.24.0 crashes on code actions in code that does not type-check yet.
+    # Remove this override once nixpkgs ships gopls 0.25.0 or newer.
+    lsp.package = pkgs.gopls.overrideAttrs (finalAttrs: _: {
+      version = "0.25.0";
+      src = pkgs.fetchFromGitHub {
+        owner = "golang";
+        repo = "tools";
+        tag = "gopls/v${finalAttrs.version}";
+        hash = "sha256-z6QXubvItVIIdcr6giC+LQyH6mNJ91NeBbefydFjM9w=";
+      };
+      vendorHash = "sha256-fPnB0e+WJRNpL3ue7tbMFwqT3tMOzISfxFurx3yUGUw=";
+    });
+  };
 
   # Claude Code in ~/Agents, so it does not load this repository's AGENTS.md and skills.
   scripts.cclaude.exec = ''
